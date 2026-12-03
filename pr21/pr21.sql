@@ -14,33 +14,22 @@ INSERT INTO payments (rental_id, amount, method, receipt) VALUES (2, 400, 'ка�
 
 SELECT * FROM payments;
 
--- Попытки нарушения
 INSERT INTO payments (rental_id, method) VALUES (2, 'наличные');
--- NOT NULL constraint failed: payments.amount
 INSERT INTO payments (rental_id, amount, method) VALUES (2, NULL, 'наличные');
--- NOT NULL constraint failed: payments.amount
 INSERT INTO payments (rental_id, amount, method, receipt) VALUES (4, -400, 'наличные', 'ЧК-0004');
--- CHECK constraint failed: amount > 0
 INSERT INTO payments (rental_id, amount, method) VALUES (4, 300, 'бартер');
--- CHECK constraint failed: method IN (...)
 INSERT INTO payments (rental_id, amount, method, receipt) VALUES (4, 300, 'перевод', 'ЧК-0001');
--- UNIQUE constraint failed: payments.receipt
 UPDATE payments SET method = 'бартер' WHERE id = 1;
--- CHECK constraint failed: method IN (...)
-SELECT COUNT(*) FROM payments;   -- 3
+SELECT COUNT(*) FROM payments;
 
 UPDATE payments SET amount = 0 WHERE id = 1;
--- CHECK constraint failed: amount > 0
 
--- ALTER TABLE
 ALTER TABLE payments ADD COLUMN tip REAL NOT NULL DEFAULT 0 CHECK (tip >= 0);
 SELECT id, amount, tip FROM payments;
 ALTER TABLE payments DROP COLUMN tip;
 
 ALTER TABLE payments ADD CONSTRAINT chk_amount CHECK (amount <= 100000);
--- near "CONSTRAINT": syntax error  (SQLite так не умеет)
 
--- Пересоздание: снимаем CHECK (amount > 0)
 PRAGMA foreign_keys = off;
 BEGIN TRANSACTION;
 CREATE TABLE payments_new (
@@ -88,11 +77,8 @@ INSERT INTO bookings (tool_id, client_id, days, status)       VALUES (2, 2, 3, '
 INSERT INTO bookings (tool_id, client_id, days, status, code) VALUES (3, 3, 7, 'завершена', NULL);
 
 INSERT INTO bookings (tool_id, client_id, days, status) VALUES (1, 1, 0, 'активна');
--- CHECK constraint failed: days BETWEEN 1 AND 30
 INSERT INTO bookings (tool_id, client_id, days, status) VALUES (1, 1, 5, 'черновик');
--- CHECK constraint failed: status IN (...)
 INSERT INTO bookings (tool_id, client_id, days, status, code) VALUES (1, 1, 5, 'активна', 'BR-0001');
--- UNIQUE constraint failed: bookings.code
 
 SELECT ROUND(AVG(days), 2) FROM bookings;
 SELECT id, booked_at, strftime('%d.%m.%Y', booked_at) FROM bookings ORDER BY id;
